@@ -350,7 +350,7 @@ index f120ad003..bfeb99f38 100644
  
  const (
  	// DefaultKernelVersion is the default Linux kernel version.
--	DefaultKernelVersion = "6.18.65-talos"
+-	DefaultKernelVersion = "6.18.67-talos"
 +	DefaultKernelVersion = "6.18.60-talos"
  
  	// KernelParamConfig is the kernel parameter name for specifying the URL.
