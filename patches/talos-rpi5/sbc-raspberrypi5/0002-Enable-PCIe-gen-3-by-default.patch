@@ -1,0 +1,22 @@
+From 0c72d0f0ee50a9026b013ff4d6aeb425aa36cc1d Mon Sep 17 00:00:00 2001
+From: Conall O'Brien <conall@conall.net>
+Date: Fri, 4 Dec 2026 10:20:16 +0000
+Subject: [PATCH 2/2] Enable PCIe gen 3 by default
+
+---
+ installers/rpi5/src/config.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/installers/rpi5/src/config.txt b/installers/rpi5/src/config.txt
+index ae66719..16b12fa 100644
+--- a/installers/rpi5/src/config.txt
++++ b/installers/rpi5/src/config.txt
+@@ -19,3 +19,5 @@ dtoverlay=disable-bt
+ dtoverlay=disable-wifi
+ # Enable PCIe for NVMe
+ dtparam=pciex1
++# Enable PCIe gen 3
++dtparam=pciex1_gen=3
+-- 
+2.43.0
+

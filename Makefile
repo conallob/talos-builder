@@ -1,8 +1,8 @@
 PKG_VERSION = release-1.14
-TALOS_VERSION = v1.14.7
+TALOS_VERSION = v1.14.8
 SBCOVERLAY_VERSION = main
 
-PKG_REF = a1a4897db70d69ca5b2d8466668b5d3f7d405840
+PKG_REF = 192ef2589327f90619c521e8e6683786c444a1eb
 TALOS_REF =
 SBCOVERLAY_REF = 2309c3483b495039e5526418e595281b678e91c9
 
@@ -66,7 +66,7 @@ checkouts-clean:
 #
 # Patches
 #
-.PHONY: patches-pkgs patches-talos patches
+.PHONY: patches-pkgs patches-talos patches-sbcoverlay patches
 patches-pkgs:
 	cd "$(CHECKOUTS_DIRECTORY)/pkgs" && \
 		git am $(sort $(wildcard $(PATCHES_DIRECTORY)/siderolabs/pkgs/*.patch))
@@ -75,7 +75,12 @@ patches-talos:
 	cd "$(CHECKOUTS_DIRECTORY)/talos" && \
 		git am $(sort $(wildcard $(PATCHES_DIRECTORY)/siderolabs/talos/*.patch))
 
-patches: patches-pkgs patches-talos
+# Carries talos-rpi5/sbc-raspberrypi5#1 (PCIe + gen 3 in config.txt) until it is merged.
+patches-sbcoverlay:
+	cd "$(CHECKOUTS_DIRECTORY)/sbc-raspberrypi5" && \
+		git am $(sort $(wildcard $(PATCHES_DIRECTORY)/talos-rpi5/sbc-raspberrypi5/*.patch))
+
+patches: patches-pkgs patches-talos patches-sbcoverlay
 
 
 

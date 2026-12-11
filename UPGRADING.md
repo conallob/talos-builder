@@ -102,8 +102,8 @@ drop 4K-only options (`THP_SWAP`, `MESON_SM`, `DRM_XE`, …). After `olddefconfi
 ## Talos
 The [siderolabs/talos](https://github.com/siderolabs/talos) repository is where packages and Talos come together. We'll need to customise the list of available kernel modules to be copied in to the initramfs.
 
-`make patches` applies every `*.patch` in `patches/siderolabs/<repo>/` in sorted order. Currently the only talos patch
-is `0001-Patched-for-Raspberry-Pi-5.patch`. It changes two files:
+`make patches` applies every `*.patch` in `patches/siderolabs/<repo>/` in sorted order. Currently there are two talos
+patches. `0001-Patched-for-Raspberry-Pi-5.patch` changes two files:
 
 | File | Change |
 |---|---|
@@ -112,6 +112,20 @@ is `0001-Patched-for-Raspberry-Pi-5.patch`. It changes two files:
 
 `DefaultKernelVersion` must match the module directory of our kernel (`/usr/lib/modules/<version>`, i.e. `VERSION.PATCHLEVEL.SUBLEVEL`
 from the RPi source's `Makefile` + `CONFIG_LOCALVERSION`).
+
+`0002-Find-the-GRUB-BOOT-partition-by-UUID-not-by-the-first-disk.patch` changes `generateGrubImage` in
+`internal/app/machined/pkg/runtime/v1alpha1/bootloader/grub/install.go` (and adds a test). The disk image's GRUB has the
+prefix `(hd0,gpt3)/grub` built in, so it only looks for `grub.cfg` on whichever disk the firmware numbers first. With the PCIe
+port enabled, a CM5's NVMe is visible to U-Boot too and can come first, which leaves GRUB at a bare `grub>` prompt with
+the image on the eMMC. The patch embeds an early config that finds the BOOT filesystem by UUID, and falls back to the old
+prefix if the UUID is unknown. Drop it once upstream no longer hard-codes `(hd0,gpt3)`. After an upgrade, boot the image on a
+CM5 with a blank NVMe fitted: it must reach Talos, not `grub>`.
+
+### Overlay (sbc-raspberrypi5)
+`make patches` also applies `patches/talos-rpi5/sbc-raspberrypi5/*.patch` to the overlay checkout. They carry
+[sbc-raspberrypi5#1](https://github.com/talos-rpi5/sbc-raspberrypi5/pull/1) (`dtparam=pciex1` and `dtparam=pciex1_gen=3` in
+`config.txt`, so Linux sees an NVMe on a CM5). Once it is merged, bump `SBCOVERLAY_REF` past it and delete the patches. After
+building, check that the image's `config.txt` ends with those lines: `mtype -i metal-arm64.raw@@1M ::/config.txt | tail -4`.
 
 The disk image is generated with the overlay's `rpi5` imager profile (`profiles/rpi5/rpi5.yaml` in sbc-raspberrypi5,
 `imager rpi5 ...` in the Makefile), like Image Factory does for upstream SBC overlays. It selects GRUB and `.xz` output.
