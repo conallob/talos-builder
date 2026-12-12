@@ -122,10 +122,9 @@ prefix if the UUID is unknown. Drop it once upstream no longer hard-codes `(hd0,
 CM5 with a blank NVMe fitted: it must reach Talos, not `grub>`.
 
 ### Overlay (sbc-raspberrypi5)
-`make patches` also applies `patches/talos-rpi5/sbc-raspberrypi5/*.patch` to the overlay checkout. They carry
-[sbc-raspberrypi5#1](https://github.com/talos-rpi5/sbc-raspberrypi5/pull/1) (`dtparam=pciex1` and `dtparam=pciex1_gen=3` in
-`config.txt`, so Linux sees an NVMe on a CM5). Once it is merged, bump `SBCOVERLAY_REF` past it and delete the patches. After
-building, check that the image's `config.txt` ends with those lines: `mtype -i metal-arm64.raw@@1M ::/config.txt | tail -4`.
+The overlay is used unpatched, pinned by `SBCOVERLAY_REF`. Its `config.txt` enables PCIe (`dtparam=pciex1`, `dtparam=pciex1_gen=3`),
+so Linux sees an NVMe on a CM5. After building, check that the image's `config.txt` ends with those lines:
+`mtype -i metal-arm64.raw@@1M ::/config.txt | tail -4`.
 
 The disk image is generated with the overlay's `rpi5` imager profile (`profiles/rpi5/rpi5.yaml` in sbc-raspberrypi5,
 `imager rpi5 ...` in the Makefile), like Image Factory does for upstream SBC overlays. It selects GRUB and `.xz` output.

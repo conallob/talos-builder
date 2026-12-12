@@ -4,7 +4,7 @@ SBCOVERLAY_VERSION = main
 
 PKG_REF = 192ef2589327f90619c521e8e6683786c444a1eb
 TALOS_REF =
-SBCOVERLAY_REF = 2309c3483b495039e5526418e595281b678e91c9
+SBCOVERLAY_REF = ad6f57fc02e0e060fa09e68731c6605d6cceb577
 
 REGISTRY ?= ghcr.io
 REGISTRY_USERNAME ?= talos-rpi5
@@ -66,7 +66,7 @@ checkouts-clean:
 #
 # Patches
 #
-.PHONY: patches-pkgs patches-talos patches-sbcoverlay patches
+.PHONY: patches-pkgs patches-talos patches
 patches-pkgs:
 	cd "$(CHECKOUTS_DIRECTORY)/pkgs" && \
 		git am $(sort $(wildcard $(PATCHES_DIRECTORY)/siderolabs/pkgs/*.patch))
@@ -75,12 +75,7 @@ patches-talos:
 	cd "$(CHECKOUTS_DIRECTORY)/talos" && \
 		git am $(sort $(wildcard $(PATCHES_DIRECTORY)/siderolabs/talos/*.patch))
 
-# Carries talos-rpi5/sbc-raspberrypi5#1 (PCIe + gen 3 in config.txt) until it is merged.
-patches-sbcoverlay:
-	cd "$(CHECKOUTS_DIRECTORY)/sbc-raspberrypi5" && \
-		git am $(sort $(wildcard $(PATCHES_DIRECTORY)/talos-rpi5/sbc-raspberrypi5/*.patch))
-
-patches: patches-pkgs patches-talos patches-sbcoverlay
+patches: patches-pkgs patches-talos
 
 
 
