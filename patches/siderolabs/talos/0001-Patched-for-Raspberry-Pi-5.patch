@@ -4,19 +4,20 @@ Date: Sun, 15 Nov 2026 12:14:31 +0100
 Subject: [PATCH] Patched for Raspberry Pi 5
 
 ---
- hack/modules-arm64.txt               | 181 +++++++++++----------------
+ hack/modules-arm64.txt               | 183 +++++++++++----------------
  pkg/machinery/constants/constants.go |   2 +-
- 2 files changed, 74 insertions(+), 109 deletions(-)
+ 2 files changed, 75 insertions(+), 110 deletions(-)
 
 diff --git a/hack/modules-arm64.txt b/hack/modules-arm64.txt
-index 1911ab5d7..93dfcb7bf 100644
+index 0aaacd595..93dfcb7bf 100644
 --- a/hack/modules-arm64.txt
 +++ b/hack/modules-arm64.txt
 @@ -1,23 +1,23 @@
+-kernel/arch/arm64/lib/xor-neon-arm64.ko
 +modules.builtin
 +modules.builtin.modinfo
 +modules.order
- kernel/arch/arm64/lib/xor-neon.ko
++kernel/arch/arm64/lib/xor-neon.ko
  kernel/crypto/async_tx/async_memcpy.ko
  kernel/crypto/async_tx/async_pq.ko
  kernel/crypto/async_tx/async_raid6_recov.ko
@@ -343,14 +344,14 @@ index 1911ab5d7..93dfcb7bf 100644
 +kernel/sound/soc/snd-soc-core.ko
 +kernel/sound/soundcore.ko
 diff --git a/pkg/machinery/constants/constants.go b/pkg/machinery/constants/constants.go
-index f120ad003..bfeb99f38 100644
+index 6844570a9..b6bd21bc9 100644
 --- a/pkg/machinery/constants/constants.go
 +++ b/pkg/machinery/constants/constants.go
 @@ -20,7 +20,7 @@ var SupportedArchitectures = []string{
  
  const (
  	// DefaultKernelVersion is the default Linux kernel version.
--	DefaultKernelVersion = "6.18.67-talos"
+-	DefaultKernelVersion = "6.18.70-talos"
 +	DefaultKernelVersion = "6.18.60-talos"
  
  	// KernelParamConfig is the kernel parameter name for specifying the URL.
