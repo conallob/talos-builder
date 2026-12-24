@@ -110,8 +110,8 @@ drop 4K-only options (`THP_SWAP`, `MESON_SM`, `DRM_XE`, …). After `olddefconfi
 ## Talos
 The [siderolabs/talos](https://github.com/siderolabs/talos) repository is where packages and Talos come together. We'll need to customise the list of available kernel modules to be copied in to the initramfs.
 
-`make patches` applies every `*.patch` in `patches/siderolabs/<repo>/` in sorted order. Currently there are two talos
-patches. `0001-Patched-for-Raspberry-Pi-5.patch` changes two files:
+`make patches` applies every `*.patch` in `patches/siderolabs/<repo>/` in sorted order. Currently there is one talos
+patch, `0001-Patched-for-Raspberry-Pi-5.patch`, which changes two files:
 
 | File | Change |
 |---|---|
@@ -121,13 +121,15 @@ patches. `0001-Patched-for-Raspberry-Pi-5.patch` changes two files:
 `DefaultKernelVersion` must match the module directory of our kernel (`/usr/lib/modules/<version>`, i.e. `VERSION.PATCHLEVEL.SUBLEVEL`
 from the RPi source's `Makefile` + `CONFIG_LOCALVERSION`).
 
-`0002-Find-the-GRUB-BOOT-partition-by-UUID-not-by-the-first-disk.patch` changes `generateGrubImage` in
-`internal/app/machined/pkg/runtime/v1alpha1/bootloader/grub/install.go` (and adds a test). The disk image's GRUB has the
-prefix `(hd0,gpt3)/grub` built in, so it only looks for `grub.cfg` on whichever disk the firmware numbers first. With the PCIe
-port enabled, a CM5's NVMe is visible to U-Boot too and can come first, which leaves GRUB at a bare `grub>` prompt with
-the image on the eMMC. The patch embeds an early config that finds the BOOT filesystem by UUID, and falls back to the old
-prefix if the UUID is unknown. Drop it once upstream no longer hard-codes `(hd0,gpt3)`. After an upgrade, boot the image on a
-CM5 with a blank NVMe fitted: it must reach Talos, not `grub>`.
+There used to be a second patch, `0002-Find-the-GRUB-BOOT-partition-by-UUID-not-by-the-first-disk.patch`, that embedded an early
+GRUB config finding the BOOT filesystem by UUID. The disk image's GRUB had the prefix `(hd0,gpt3)/grub` built in, so it only looked
+for `grub.cfg` on whichever disk the firmware numbers first. With the PCIe port enabled, a CM5's NVMe is visible to U-Boot too and
+can come first, which left GRUB at a bare `grub>` prompt with the image on the eMMC. It was dropped for v1.15.0: upstream
+(`c01b48ae7`, "read GRUB config from the boot disk") now builds GRUB with the prefix `(,gpt3)/grub`, which GRUB resolves to the disk
+it was loaded from. This is the same root cause, not the `talosctl get bootdisk` feature, which only decides where META/STATE live.
+
+**Acceptance test, unchanged:** after an upgrade, boot the disk image on a CM5 with a blank NVMe fitted: it must reach Talos, not
+`grub>`. If it doesn't, restore the patch from git history (`git log --diff-filter=D -- patches/siderolabs/talos/0002-*`).
 
 ### Overlay (sbc-raspberrypi5)
 The overlay is used unpatched, pinned by `SBCOVERLAY_REF`. Its `config.txt` enables PCIe (`dtparam=pciex1`, `dtparam=pciex1_gen=3`),
