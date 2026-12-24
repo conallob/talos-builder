@@ -45,8 +45,8 @@ The patch changes three files:
 
 | File | Change |
 |---|---|
-| `Pkgfile` | `linux_version` points to a raspberrypi/linux `stable_YYYYMMDD` tag, with matching `linux_sha256`/`linux_sha512` |
-| `kernel/prepare/pkg.yaml` | Kernel source is downloaded from `https://github.com/raspberrypi/linux/archive/refs/tags/<tag>.tar.gz` and extracted with `tar -xzf` |
+| `Pkgfile` | `rpi_linux_ref` is the raspberrypi/linux ref to build (a `stable_YYYYMMDD` tag, or a commit SHA of an `rpi-X.Y.y` branch while no `stable_*` tag exists for that series), with matching `rpi_linux_sha256`/`rpi_linux_sha512`. Upstream's `linux_version` stays: it only feeds the SBOM/CPE metadata |
+| `kernel/prepare/pkg.yaml` | Kernel source is downloaded from `https://github.com/raspberrypi/linux/archive/<rpi_linux_ref>.tar.gz` and extracted with `tar -xzf` |
 | `kernel/build/config-arm64` | Upstream config + RPi5 customizations, normalized with `olddefconfig` |
 
 1. Try to apply the patch. If it applies, only bump the kernel tag (step 3) if desired.
@@ -55,11 +55,13 @@ make patches-pkgs
 ```
 2. If it doesn't apply, start from the new upstream files and re-apply the `Pkgfile` / `kernel/prepare/pkg.yaml` edits by hand.
    Pick a raspberrypi/linux `stable_*` tag on the same kernel series as upstream pkgs (`linux_version` in the upstream `Pkgfile`).
+   If the RPi `stable_*` tags are still on an older series (v1.15.0: upstream 7.3, newest tag 6.18), pin a commit of the `rpi-<series>.y`
+   branch instead; `git ls-remote https://github.com/raspberrypi/linux.git 'rpi-*'` lists the branches.
 3. Compute the checksums of the source tarball
 ```
-curl -fsSLO https://github.com/raspberrypi/linux/archive/refs/tags/stable_YYYYMMDD.tar.gz
-shasum -a 256 stable_YYYYMMDD.tar.gz
-shasum -a 512 stable_YYYYMMDD.tar.gz
+curl -fsSLO https://github.com/raspberrypi/linux/archive/<rpi_linux_ref>.tar.gz
+shasum -a 256 <rpi_linux_ref>.tar.gz
+shasum -a 512 <rpi_linux_ref>.tar.gz
 ```
 4. Regenerate `kernel/build/config-arm64`. **Do not hand-merge the old config diff**, it contains auto-generated symbols of the old kernel.
    1. Extract the RPi delta: check out the *previous* pkgs version, apply the *previous* patch, and diff the patched against the stock
@@ -76,6 +78,12 @@ make local-kernel-build TARGET_ARGS="--build-arg=KERNEL_TARGET=olddefconfig" PLA
    4. Verify every fragment symbol survived `olddefconfig` with the requested value. Symbols that were renamed/removed
       upstream or have unmet dependencies are dropped silently and need to be fixed by hand.
    5. Make sure the patches in `kernel/build/patches/` still apply to the RPi source (`git apply --check -p1 <patch>` in the extracted tarball).
+      A patch the RPi tree already contains (check with `git apply --check -p1 --reverse`, or grep for its symbols) is deleted in our
+      pkgs patch instead of rebased. On the 7.3 kernel that removed `0001`/`0002` (`MACB_CAPS_PCIE_POSTED_WRITES`, the `IMR` read) and
+      made the EEE patches (`0008`-`0011`) unnecessary; only `0003` (TX stall watchdog) was refit, its `macb.h` hunk by hand.
+      Without docker, `make ARCH=arm64 LLVM=1 olddefconfig` in the extracted RPi tree (after applying `kernel/build/patches/`) does
+      step 4.3; compiler- and pahole-dependent symbols (`CC_HAS_*`, `DEBUG_INFO_BTF`, `KSTACK_ERASE`, …) are then missing and are
+      copied back from the stock config, which the real build recomputes anyway.
 5. Commit and regenerate the patch
 ```
 cd checkouts/pkgs
@@ -108,7 +116,7 @@ patches. `0001-Patched-for-Raspberry-Pi-5.patch` changes two files:
 | File | Change |
 |---|---|
 | `hack/modules-arm64.txt` | RPi5 specific module list, regenerated on every upgrade (see below) |
-| `pkg/machinery/constants/constants.go` | `DefaultKernelVersion` set to the release of the RPi kernel (e.g. `6.18.60-talos`) instead of upstream's |
+| `pkg/machinery/constants/constants.go` | `DefaultKernelVersion` set to the release of the RPi kernel (e.g. `6.18.60-talos`) instead of upstream's. Not needed while the RPi kernel has upstream's version (v1.15.0: both `7.3.10-talos`) |
 
 `DefaultKernelVersion` must match the module directory of our kernel (`/usr/lib/modules/<version>`, i.e. `VERSION.PATCHLEVEL.SUBLEVEL`
 from the RPi source's `Makefile` + `CONFIG_LOCALVERSION`).
@@ -137,7 +145,11 @@ After building, check that the image's EFI partition contains `u-boot.bin`, `con
 ```
 make patches-talos
 ```
-2. Build the kernel first (`make kernel`), the module list depends on the built kernel. Then regenerate _hack/modules-arm64.txt_:
+2. Build the kernel first (`make kernel`), the module list depends on the built kernel. (The Dockerfile only installs the *listed*
+   modules, so a listed file that does not exist fails the build while an unlisted one is just left out.
+   Without a built kernel, a static estimate of the `.ko` set follows from the kbuild `Makefile`s and the config: keep every upstream
+   entry that the config still builds as `=m`, drop those it now builds in. v1.15.0 was done this way, so check it against
+   `modules.dep` once a kernel is built.) Then regenerate _hack/modules-arm64.txt_:
    * extract `/usr/lib/modules/<version>/` from the kernel image (`docker create` + `docker cp`),
    * keep the `modules.builtin`, `modules.builtin.modinfo` and `modules.order` index files,
    * keep every entry of the upstream list, plus the RPi specific modules of the previous patch, that exists as `.ko`
