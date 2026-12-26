@@ -91,6 +91,10 @@ git commit -am 'Patched for Raspberry Pi 5'
 git format-patch --output-directory "../../patches/siderolabs/pkgs" HEAD~1
 ```
 
+The kernel image must be pushed as `kernel:$(PKGS_TAG)` (`git describe` of the patched pkgs checkout): the later `overlay` and
+`installer` steps look it up under that name. Since pkgs `release-1.15`, its Makefile uses `$GITHUB_REF_NAME` as `TAG` on tag
+builds, so our `kernel` target passes `TAG=$(PKGS_TAG)` explicitly. Verify with `make -n kernel` after `make checkouts patches`.
+
 ### Intentional kernel config customizations
 * `CONFIG_CPU_FREQ_DEFAULT_GOV_ONDEMAND=y`
 * BCM2712/RP1 platform: `BCM2712_IOMMU`, `BCM2712_MIP`, `PINCTRL_BCM2712`, `MFD_RP1`, `FIRMWARE_RP1`, `MBOX_RP1`, `RP1_PIO`,

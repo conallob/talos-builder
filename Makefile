@@ -82,12 +82,15 @@ patches: patches-pkgs patches-talos
 #
 # Kernel
 #
+# TAG is pinned: since release-1.15 the pkgs Makefile tags images with $GITHUB_REF_NAME on tag builds
+# (e.g. kernel:v1.15.0-rc0), but the overlay and installer steps look for kernel:$(PKGS_TAG).
 .PHONY: kernel
 kernel:
 	cd "$(CHECKOUTS_DIRECTORY)/pkgs" && \
 		$(MAKE) \
 			REGISTRY=$(REGISTRY) USERNAME=$(REGISTRY_USERNAME) PUSH=$(PUSH) \
 			PLATFORM=linux/arm64 \
+			TAG=$(PKGS_TAG) \
 			kernel
 
 
