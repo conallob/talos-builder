@@ -173,3 +173,15 @@ $EDITOR pkg/machinery/constants/constants.go
 git commit -am 'Patched for Raspberry Pi 5'
 git format-patch --output-directory "../../patches/siderolabs/talos" HEAD~1
 ```
+
+## Upgrading the cluster's workers
+tuppr does not handle major/minor Talos upgrades. `scripts/upgrade-worker.sh` upgrades one worker at a time to a
+`factory.talos.dev` installer: it checks that all attached Longhorn volumes are healthy, drains, runs `talosctl upgrade`
+with the node's own schematic (read from its `schematic` extension), sets the `lab.taku.ie/talos-version` label,
+uncordons, prints `ext-iscsid`/NVMe/PCIe checks, and waits for Longhorn to rebuild replicas before it exits.
+```
+scripts/upgrade-worker.sh -n v1.15.0 lab-node-1 192.168.6.101   # dry run
+scripts/upgrade-worker.sh    v1.15.0 lab-node-1 192.168.6.101
+```
+Suspend tuppr for the workers first, upgrade one node, check it, then the next. Do `lab-node-2` last: its NVMe
+controller failed on v1.14.9, and a soft reboot can leave the PCIe link down (power-cycle it if so).
