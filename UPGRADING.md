@@ -20,7 +20,11 @@ EXTENSIONS ?= <space separated list of ghcr.io/siderolabs/<extension>:<version>@
    * `*_REF` variables can be left empty when `*_VERSION` is a tag. A `TALOS_REF` is available as well.
    * Extension versions come from the `siderolabs/extensions` tag matching `TALOS_VERSION` (`<category>/<name>/vars.yaml`,
      e.g. `container-runtime/gvisor/vars.yaml`, `storage/iscsi-tools/vars.yaml`); resolve the (multi-arch) digest with
-     `crane digest ghcr.io/siderolabs/<name>:<version>`. Extensions that need kernel support (e.g. iscsi-tools needs
+     `crane digest ghcr.io/siderolabs/<name>:<version>`. **Always re-resolve the digest on every Talos upgrade, even when the
+     extension version is unchanged**: siderolabs re-pushes the same tag rebuilt against the new rootfs. v1.15.0: `iscsi-tools:v0.2.0`
+     is still `v0.2.0` but the 1.14 build links `libcrypto.so.3` and crash-loops `ext-iscsid` (`exit code 127`) on 1.15, which ships
+     `libcrypto.so.4`. Check the binaries' `NEEDED` entries against the rootfs (`readelf -d iscsid | grep NEEDED`) for extensions that
+     link dynamically (static ones, e.g. gvisor's `runsc`, are unaffected). Extensions that need kernel support (e.g. iscsi-tools needs
      `ISCSI_TCP`/`SCSI_ISCSI_ATTRS`) must have it enabled in the kernel config, either built in or listed in _hack/modules-arm64.txt_.
 3. Clone all checkouts
 ```

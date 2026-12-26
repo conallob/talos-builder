@@ -14,7 +14,7 @@ TAG ?= $(shell git describe --tags --exact-match)
 
 EXTENSIONS ?= \
 	ghcr.io/siderolabs/gvisor:20260831.0@sha256:7c6cdd8e52baca1ca21e0c8f8d241ba0cda0e687dd4a9ac12baa3adae89e832c \
-	ghcr.io/siderolabs/iscsi-tools:v0.2.0@sha256:584e1d106e424d3e17ddd43bddf892b386748f10d11a9fd024a358f0d42c0a2e
+	ghcr.io/siderolabs/iscsi-tools:v0.2.0@sha256:0258f5f4e1e3e760775b24066907b25d276db0246100900840ffb9c81d0b825a
 EXTENSION_ARGS = $(foreach ext,$(EXTENSIONS),--system-extension-image=$(ext))
 
 PKG_REPOSITORY = https://github.com/siderolabs/pkgs.git
