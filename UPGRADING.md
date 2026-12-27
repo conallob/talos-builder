@@ -158,8 +158,12 @@ make patches-talos
 2. Build the kernel first (`make kernel`), the module list depends on the built kernel. (The Dockerfile only installs the *listed*
    modules, so a listed file that does not exist fails the build while an unlisted one is just left out.
    Without a built kernel, a static estimate of the `.ko` set follows from the kbuild `Makefile`s and the config: keep every upstream
-   entry that the config still builds as `=m`, drop those it now builds in. v1.15.0 was done this way, so check it against
-   `modules.dep` once a kernel is built.) Then regenerate _hack/modules-arm64.txt_:
+   entry that the config still builds as `=m`, drop those it now builds in. v1.15.0 was first done this way and then checked against
+   the `modules.dep` of the built kernel image, which restored the GPU/DMA modules (`vc4`, `v3d`, `panfrost`, `amdgpu`,
+   `bcm-sba-raid`) together with their dependencies (the sound core modules and `snd-soc-hdmi-codec` for `vc4`, `amdxcp` for `amdgpu`).
+   `modules.dep` already lists each module's full transitive dependencies. The kernel image is
+   `<registry>/<user>/kernel:<pkgs describe>`; its layers can be read without docker through the registry API.) Then regenerate
+   _hack/modules-arm64.txt_:
    * extract `/usr/lib/modules/<version>/` from the kernel image (`docker create` + `docker cp`),
    * keep the `modules.builtin`, `modules.builtin.modinfo` and `modules.order` index files,
    * keep every entry of the upstream list, plus the RPi specific modules of the previous patch, that exists as `.ko`

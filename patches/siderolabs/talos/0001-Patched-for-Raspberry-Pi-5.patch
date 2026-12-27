@@ -1,14 +1,14 @@
-From a396ca2ca809489727484f85e4ffffcfa1437588 Mon Sep 17 00:00:00 2001
+From 17f886cfd59436b122b33c8aac617d7c718c259c Mon Sep 17 00:00:00 2001
 From: Patrick Hunziker <patrick@hunziker.io>
 Date: Sun, 15 Nov 2026 12:14:31 +0100
 Subject: [PATCH] Patched for Raspberry Pi 5
 
 ---
- hack/modules-arm64.txt | 106 +----------------------------------------
- 1 file changed, 1 insertion(+), 105 deletions(-)
+ hack/modules-arm64.txt | 119 +++++------------------------------------
+ 1 file changed, 14 insertions(+), 105 deletions(-)
 
 diff --git a/hack/modules-arm64.txt b/hack/modules-arm64.txt
-index 6c6b3a13c..a3f6caaca 100644
+index 6c6b3a13c..24fca376b 100644
 --- a/hack/modules-arm64.txt
 +++ b/hack/modules-arm64.txt
 @@ -10,12 +10,7 @@ kernel/drivers/acpi/button.ko
@@ -24,8 +24,28 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/block/nbd.ko
  kernel/drivers/block/ublk_drv.ko
  kernel/drivers/block/virtio_blk.ko
-@@ -44,39 +39,18 @@ kernel/drivers/gpu/drm/tegra/tegra-drm.ko
+@@ -30,8 +25,11 @@ kernel/drivers/crypto/caam/caamhash_desc.ko
+ kernel/drivers/crypto/caam/error.ko
+ kernel/drivers/crypto/tegra/tegra-se.ko
+ kernel/drivers/crypto/virtio/virtio_crypto.ko
++kernel/drivers/dma/bcm-sba-raid.ko
+ kernel/drivers/firmware/efi/efi-pstore.ko
+ kernel/drivers/gpio/gpio-macsmc.ko
++kernel/drivers/gpu/drm/amd/amdgpu/amdgpu.ko
++kernel/drivers/gpu/drm/amd/amdxcp/amdxcp.ko
+ kernel/drivers/gpu/drm/drm_buddy.ko
+ kernel/drivers/gpu/drm/drm_exec.ko
+ kernel/drivers/gpu/drm/drm_gpuvm.ko
+@@ -39,44 +37,26 @@ kernel/drivers/gpu/drm/drm_panel_backlight_quirks.ko
+ kernel/drivers/gpu/drm/drm_suballoc_helper.ko
+ kernel/drivers/gpu/drm/drm_ttm_helper.ko
+ kernel/drivers/gpu/drm/hisilicon/hibmc/hibmc-drm.ko
++kernel/drivers/gpu/drm/panfrost/panfrost.ko
+ kernel/drivers/gpu/drm/scheduler/gpu-sched.ko
+ kernel/drivers/gpu/drm/tegra/tegra-drm.ko
  kernel/drivers/gpu/drm/ttm/ttm.ko
++kernel/drivers/gpu/drm/v3d/v3d.ko
++kernel/drivers/gpu/drm/vc4/vc4.ko
  kernel/drivers/gpu/drm/virtio/virtio-gpu.ko
  kernel/drivers/gpu/host1x/host1x.ko
 -kernel/drivers/hid/hid-a4tech.ko
@@ -64,7 +84,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/infiniband/core/ib_cm.ko
  kernel/drivers/infiniband/core/ib_core.ko
  kernel/drivers/infiniband/core/ib_umad.ko
-@@ -100,7 +74,6 @@ kernel/drivers/iommu/iommufd/iommufd.ko
+@@ -100,7 +80,6 @@ kernel/drivers/iommu/iommufd/iommufd.ko
  kernel/drivers/irqchip/irq-imx-mu-msi.ko
  kernel/drivers/leds/led-class-multicolor.ko
  kernel/drivers/mailbox/bcm-flexrm-mailbox.ko
@@ -72,7 +92,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/md/dm-bio-prison.ko
  kernel/drivers/md/dm-cache-smq.ko
  kernel/drivers/md/dm-cache.ko
-@@ -113,35 +86,14 @@ kernel/drivers/md/dm-thin-pool.ko
+@@ -113,35 +92,14 @@ kernel/drivers/md/dm-thin-pool.ko
  kernel/drivers/md/persistent-data/dm-persistent-data.ko
  kernel/drivers/md/raid456.ko
  kernel/drivers/mfd/macsmc.ko
@@ -109,7 +129,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/net/ethernet/freescale/fec.ko
  kernel/drivers/net/ethernet/google/gve/gve.ko
  kernel/drivers/net/ethernet/hisilicon/hip04_eth.ko
-@@ -156,26 +108,9 @@ kernel/drivers/net/ethernet/hisilicon/hns3/hclgevf.ko
+@@ -156,26 +114,9 @@ kernel/drivers/net/ethernet/hisilicon/hns3/hclgevf.ko
  kernel/drivers/net/ethernet/hisilicon/hns3/hnae3.ko
  kernel/drivers/net/ethernet/hisilicon/hns3/hns3.ko
  kernel/drivers/net/ethernet/hisilicon/hns_mdio.ko
@@ -136,7 +156,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/net/ethernet/mellanox/mlx4/mlx4_core.ko
  kernel/drivers/net/ethernet/mellanox/mlx4/mlx4_en.ko
  kernel/drivers/net/ethernet/mellanox/mlx5/core/mlx5_core.ko
-@@ -186,49 +121,23 @@ kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_minimal.ko
+@@ -186,49 +127,23 @@ kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_minimal.ko
  kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_pci.ko
  kernel/drivers/net/ethernet/mellanox/mlxsw/mlxsw_spectrum.ko
  kernel/drivers/net/ethernet/pensando/ionic/ionic.ko
@@ -186,7 +206,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/nvme/target/nvme-loop.ko
  kernel/drivers/nvme/target/nvmet-fc.ko
  kernel/drivers/nvme/target/nvmet-rdma.ko
-@@ -254,16 +163,12 @@ kernel/drivers/scsi/hisi_sas/hisi_sas_main.ko
+@@ -254,16 +169,12 @@ kernel/drivers/scsi/hisi_sas/hisi_sas_main.ko
  kernel/drivers/scsi/hisi_sas/hisi_sas_v1_hw.ko
  kernel/drivers/scsi/hisi_sas/hisi_sas_v2_hw.ko
  kernel/drivers/scsi/hisi_sas/hisi_sas_v3_hw.ko
@@ -203,7 +223,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/scsi/virtio_scsi.ko
  kernel/drivers/scsi/xen-scsifront.ko
  kernel/drivers/soc/apple/apple-mailbox.ko
-@@ -295,10 +200,6 @@ kernel/drivers/usb/host/xhci-plat-hcd.ko
+@@ -295,10 +206,6 @@ kernel/drivers/usb/host/xhci-plat-hcd.ko
  kernel/drivers/usb/host/xhci-rcar-hcd.ko
  kernel/drivers/usb/host/xhci-tegra.ko
  kernel/drivers/usb/misc/sisusbvga/sisusbvga.ko
@@ -214,7 +234,7 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/usb/storage/uas.ko
  kernel/drivers/usb/storage/ums-alauda.ko
  kernel/drivers/usb/storage/ums-cypress.ko
-@@ -332,12 +233,7 @@ kernel/drivers/vhost/vhost_scsi.ko
+@@ -332,12 +239,7 @@ kernel/drivers/vhost/vhost_scsi.ko
  kernel/drivers/vhost/vhost_vdpa.ko
  kernel/drivers/vhost/vringh.ko
  kernel/drivers/virt/vmgenid.ko
@@ -227,6 +247,20 @@ index 6c6b3a13c..a3f6caaca 100644
  kernel/drivers/virtio/virtio_vdpa.ko
  kernel/drivers/watchdog/apple_wdt.ko
  kernel/drivers/watchdog/sbsa_gwdt.ko
+@@ -360,6 +262,13 @@ kernel/net/tls/tls.ko
+ kernel/net/vmw_vsock/hv_sock.ko
+ kernel/net/vmw_vsock/vmw_vsock_virtio_transport.ko
+ kernel/net/xfrm/xfrm_interface.ko
++kernel/sound/core/snd-pcm-dmaengine.ko
++kernel/sound/core/snd-pcm.ko
++kernel/sound/core/snd-timer.ko
++kernel/sound/core/snd.ko
++kernel/sound/soc/codecs/snd-soc-hdmi-codec.ko
++kernel/sound/soc/snd-soc-core.ko
++kernel/sound/soundcore.ko
+ modules.builtin
+ modules.builtin.modinfo
+ modules.order
 -- 
 2.43.0
 
